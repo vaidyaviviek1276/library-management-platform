@@ -1,15 +1,10 @@
-from flask import Flask, jsonify
+from flask import Flask
 
 
 def create_app():
     app = Flask(__name__)
 
-    @app.get("/api/health")
-    def healthcheck():
-        return jsonify({
-            "status": "UP",
-            "service": "Enterprise Smart Library Management Platform",
-            "version": "1.0.0"
-        }), 200
+    from app.routes.api import api_bp
+    app.register_blueprint(api_bp, url_prefix="/api")
 
     return app
