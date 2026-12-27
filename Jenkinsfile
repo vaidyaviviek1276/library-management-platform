@@ -58,6 +58,29 @@ pipeline {
                 '''
             }
         }
+
+        stage('Docker Build') {
+            steps {
+                sh 'docker compose build'
+            }
+        }
+
+        stage('Docker Deployment') {
+            steps {
+                sh 'docker compose up -d'
+                sh 'docker compose ps'
+            }
+        }
+
+        stage('Deployment Verification') {
+            steps {
+                sh '''
+                    curl --fail --retry 10 --retry-delay 2 --retry-connrefused http://127.0.0.1:5000/api/health
+                    curl --fail http://127.0.0.1:5000/api/books
+                '''
+            }
+        }
+
     }
 
     post {
@@ -67,11 +90,11 @@ pipeline {
         }
 
         success {
-            echo "CI Pipeline completed successfully."
+            echo "CI/CD Pipeline completed successfully."
         }
 
         failure {
-            echo "CI Pipeline failed. Check console output."
+            echo "CI/CD Pipeline failed. Check console output."
         }
     }
 }
